@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mis Actividades</title>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#000000">
+<link rel="icon" href="/icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#f2f2f2;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+#login{max-width:380px;margin:12vh auto;padding:24px;background:#111;border:1px solid #262626;border-radius:20px}
+#login h1{margin:0 0 6px;font-size:26px}#login p{color:#9a9a9a;margin:0 0 18px}
+input,select,textarea{width:100%;background:#1a1a1a;border:1px solid #2c2c2c;border-radius:12px;padding:12px;margin:6px 0}
+.btn{background:#2f7bff;border:0;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer;width:100%}
+.btn.ghost{background:#1c1c1c}.err{color:#ff6b6b;min-height:20px}
+#app{display:none;grid-template-columns:250px 1fr;min-height:100vh}
+aside{background:#0a0a0a;border-right:1px solid #1f1f1f;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{font-size:20px;font-weight:800;padding:4px 10px 16px}
+.nav button,.listbtn{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;padding:11px 10px;border-radius:10px;cursor:pointer;text-align:left;color:#d8d8d8}
+.nav button.on,.listbtn.on{background:#1d1d1d;color:#fff}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}.count{margin-left:auto;color:#888;font-size:12px}
+h3.side{color:#777;font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin:20px 10px 6px}
+main{padding:22px;max-width:860px;width:100%;margin:0 auto}
+.top{display:flex;gap:10px;align-items:center}.top h2{flex:1;margin:0;font-size:24px}
+.iconbtn{background:#161616;border:1px solid #262626;border-radius:12px;padding:10px 12px;cursor:pointer;position:relative}
+.badge{position:absolute;top:-6px;right:-6px;background:#ff4757;color:#fff;font-size:11px;border-radius:99px;padding:1px 6px}
+#search{margin:14px 0}
+.quick{display:flex;gap:8px}.quick input{flex:1}.quick .btn{width:auto}
+.task{display:flex;gap:12px;align-items:flex-start;background:#101010;border:1px solid #202020;border-radius:14px;padding:13px;margin:8px 0;cursor:pointer}
+.check{width:24px;height:24px;border-radius:50%;border:2px solid #555;background:none;flex:none;cursor:pointer;margin-top:1px}
+.p1{border-color:#4da3ff}.p2{border-color:#ffb020}.p3{border-color:#ff4757}
+.done .title{text-decoration:line-through;color:#777}.title{font-weight:600}
+.meta{color:#8b8b8b;font-size:13px;margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
+.over{color:#ff6b6b}.chip{background:#1c1c1c;border-radius:99px;padding:1px 8px}
+.empty{color:#777;text-align:center;padding:40px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal div{background:#101010;border:1px solid #1e1e1e;border-radius:10px;min-height:64px;padding:6px;font-size:12px}
+.cal .today{border-color:#2f7bff}.cal .n{font-weight:700}.cal .t{color:#9ec5ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+dialog{background:#111;color:#f2f2f2;border:1px solid #2a2a2a;border-radius:18px;width:min(520px,94vw);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.7)}label{font-size:13px;color:#9a9a9a;display:block;margin-top:10px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.people{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.people button{background:#1c1c1c;border:1px solid #2c2c2c;border-radius:99px;padding:6px 12px;cursor:pointer}
+.people button.on{background:#2f7bff;border-color:#2f7bff}
+.notif{background:#101010;border:1px solid #202020;border-radius:12px;padding:12px;margin:8px 0}.notif small{color:#888}
+#bottomnav{display:none}
+@media(max-width:760px){#app{grid-template-columns:1fr}aside{display:none}main{padding:16px 14px 90px}
+#bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#0a0a0a;border-top:1px solid #222;padding:8px env(safe-area-inset-bottom)}
+#bottomnav button{flex:1;background:none;border:0;color:#aaa;padding:8px 2px;font-size:12px;cursor:pointer}
+#bottomnav button.on{color:#fff;font-weight:700}}
+</style></head><body>
+
+<section id="login">
+  <h1>Mis Actividades</h1><p>Entra con tu correo. Te mandamos un código de acceso, sin contraseña.</p>
+  <div id="step1"><input id="name" placeholder="Tu nombre (solo la primera vez)"><input id="email" type="email" placeholder="tu@correo.com">
+  <button class="btn" onclick="requestCode()">Enviarme el código</button></div>
+  <div id="step2" style="display:none"><input id="code" inputmode="numeric" placeholder="Código de 6 dígitos">
+  <button class="btn" onclick="verify()">Entrar</button></div>
+  <p class="err" id="loginErr"></p>
+</section>
+
+<div id="app">
+  <aside>
+    <div class="logo">✓ Mis Actividades</div>
+    <nav class="nav" id="nav"></nav>
+    <h3 class="side">Listas</h3><div id="lists"></div>
+    <button class="listbtn" onclick="newList()">＋ Nueva lista</button>
+    <h3 class="side">Personas</h3><div id="peopleSide"></div>
+    <button class="listbtn" onclick="invite()">＋ Agregar persona</button>
+    <h3 class="side" id="meName"></h3>
+    <button class="listbtn" onclick="logout()">Cerrar sesión</button>
+  </aside>
+  <main>
+    <div class="top"><h2 id="viewTitle">Hoy</h2>
+      <button class="iconbtn" onclick="showNotifs()">🔔<span class="badge" id="notifBadge" style="display:none"></span></button>
+      <button class="iconbtn" onclick="openEditor()">＋ Nueva</button></div>
+    <input id="search" placeholder="Buscar actividades…" oninput="render()">
+    <div class="quick"><input id="quick" placeholder="Agregar actividad rápida y Enter…" onkeydown="if(event.key==='Enter')quickAdd()">
+    <button class="btn" onclick="quickAdd()">Agregar</button></div>
+    <div id="content"></div>
+  </main>
+  <nav id="bottomnav"></nav>
+</div>
+
+<dialog id="editor"><h3 id="edTitle">Nueva actividad</h3>
+  <input id="fTitle" placeholder="Título">
+  <div class="row"><div><label>Lista</label><select id="fList"></select></div>
+  <div><label>Prioridad</label><select id="fPri"><option value="0">Sin prioridad</option><option value="1">Baja</option><option value="2">Media</option><option value="3">Alta</option></select></div></div>
+  <div class="row"><div><label>Fecha y hora</label><input id="fDue" type="datetime-local"></div>
+  <div><label>Recordatorio</label><input id="fRem" type="datetime-local"></div></div>
+  <div class="row"><div><label>Repetir</label><select id="fRep"><option value="">No</option><option value="daily">Cada día</option><option value="weekly">Cada semana</option><option value="monthly">Cada mes</option><option value="yearly">Cada año</option></select></div>
+  <div><label>Etiquetas (coma)</label><input id="fTags" placeholder="trabajo, urgente"></div></div>
+  <label>Asignar a</label><div class="people" id="fPeople"></div>
+  <label>Pasos (uno por línea)</label><textarea id="fSubs" rows="3"></textarea>
+  <label>Notas</label><textarea id="fNotes" rows="3"></textarea>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="editor.close()">Cancelar</button>
+  <button class="btn ghost" id="delBtn" onclick="delTask()" style="display:none">Eliminar</button>
+  <button class="btn" onclick="saveTask()">Guardar</button></div>
+</dialog>
+
+<dialog id="notifs"><h3>Notificaciones</h3><div id="notifList"></div>
+<button class="btn" onclick="notifs.close()">Cerrar</button></dialog>
+
+<script>
+let token=localStorage.getItem('token'),S=null,view='today',editId=null,selPeople=new Set();
+const $=id=>document.getElementById(id);
+async function api(p,m='GET',b){const r=await fetch(p,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:b?JSON.stringify(b):undefined});const d=await r.json();if(!r.ok)throw new Error(d.error||'Error');return d}
+async function requestCode(){try{const d=await api('/api/auth/request','POST',{email:$('email').value,name:$('name').value});
+ $('step1').style.display='none';$('step2').style.display='block';
+ $('loginErr').textContent=d.devCode?('Modo local, tu código es '+d.devCode):'Revisa tu correo';}catch(e){$('loginErr').textContent=e.message}}
+async function verify(){try{const d=await api('/api/auth/verify','POST',{email:$('email').value,code:$('code').value});
+ token=d.token;localStorage.setItem('token',token);start()}catch(e){$('loginErr').textContent=e.message}}
+function logout(){localStorage.removeItem('token');location.reload()}
+async function start(){try{S=await api('/api/state')}catch{return}
+ $('login').style.display='none';$('app').style.display='grid';render()}
+const VIEWS=[['today','☀ Hoy'],['upcoming','📅 Próximas'],['all','☰ Todas'],['calendar','🗓 Calendario'],['lists','🗂 Listas'],['mine','👤 Asignadas a mí']];
+function userName(id){const u=S.users.find(u=>u.id===id);return u?(u.name||u.email):''}
+function listName(id){const l=S.lists.find(l=>l.id===id);return l?l.name:''}
+function isToday(d){if(!d)return false;const a=new Date(d),b=new Date();return a.toDateString()===b.toDateString()}
+function filtered(){const q=$('search').value.toLowerCase();let t=S.tasks.filter(x=>x.title.toLowerCase().includes(q));
+ if(view==='today')t=t.filter(x=>!x.done&&(isToday(x.due)||(x.due&&new Date(x.due)<new Date())));
+ else if(view==='upcoming')t=t.filter(x=>!x.done&&x.due&&new Date(x.due)>=new Date(new Date().toDateString()));
+ else if(view==='mine')t=t.filter(x=>!x.done&&x.assigneeIds.includes(S.me.id));
+ else if(view.startsWith('list:'))t=t.filter(x=>x.listId===view.slice(5));
+ return t.sort((a,b)=>(a.done-b.done)||((a.due||'9999')<(b.due||'9999')?-1:1)||(b.priority-a.priority))}
+function taskHtml(t){const over=t.due&&!t.done&&new Date(t.due)<new Date()&&!isToday(t.due);
+ return `<div class="task ${t.done?'done':''}" onclick="openEditor('${t.id}')">
+ <button class="check p${t.priority}" onclick="event.stopPropagation();complete('${t.id}',${!t.done})">${t.done?'✓':''}</button>
+ <div><div class="title">${esc(t.title)}</div><div class="meta">
+ ${t.due?`<span class="${over?'over':''}">${new Date(t.due).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span>`:''}
+ ${t.listId?`<span>${esc(listName(t.listId))}</span>`:''}
+ ${t.assigneeIds.map(id=>`<span class="chip">👤 ${esc(userName(id))}</span>`).join('')}
+ ${t.tags.map(g=>`<span class="chip">#${esc(g)}</span>`).join('')}
+ ${t.repeat?'<span>↻</span>':''}${t.subtasks.length?`<span>${t.subtasks.filter(s=>s.done).length}/${t.subtasks.length} pasos</span>`:''}
+ </div></div></div>`}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){if(!S)return;
+ $('nav').innerHTML=VIEWS.map(v=>`<button class="${view===v[0]?'on':''}" onclick="view='${v[0]}';render()">${v[1]}</button>`).join('');
+ $('bottomnav').innerHTML=VIEWS.slice(0,5).map(v=>`<button class="${view===v[0]?'on':''}" onclick="view='${v[0]}';render()">${v[1].split(' ')[1]}</button>`).join('');
+ $('lists').innerHTML=S.lists.map(l=>`<button class="listbtn ${view==='list:'+l.id?'on':''}" onclick="view='list:${l.id}';render()"><span class="dot" style="background:${l.color}"></span>${esc(l.name)}<span class="count">${S.tasks.filter(t=>t.listId===l.id&&!t.done).length}</span></button>`).join('')||'<div style="color:#666;padding:4px 10px">Sin listas</div>';
+ $('peopleSide').innerHTML=S.users.map(u=>`<div class="listbtn">👤 ${esc(u.name||u.email)}</div>`).join('');
+ $('meName').textContent=S.me.name||S.me.email;
+ const unread=S.notifications.filter(n=>!n.read).length;
+ $('notifBadge').style.display=unread?'block':'none';$('notifBadge').textContent=unread;
+ const titles={today:'Hoy',upcoming:'Próximas',all:'Todas',calendar:'Calendario',lists:'Listas',mine:'Asignadas a mí'};
+ $('viewTitle').textContent=view.startsWith('list:')?listName(view.slice(5)):titles[view];
+ if(view==='calendar'){const n=new Date(),y=n.getFullYear(),mo=n.getMonth(),first=new Date(y,mo,1),days=new Date(y,mo+1,0).getDate();
+  let h=`<p style="color:#999">${n.toLocaleDateString('es-MX',{month:'long',year:'numeric'})}</p><div class="cal">`;
+  for(let i=0;i<first.getDay();i++)h+='<div></div>';
+  for(let d=1;d<=days;d++){const ts=S.tasks.filter(t=>t.due&&new Date(t.due).getDate()===d&&new Date(t.due).getMonth()===mo&&!t.done);
+   h+=`<div class="${d===n.getDate()?'today':''}"><span class="n">${d}</span>${ts.map(t=>`<div class="t">${esc(t.title)}</div>`).join('')}</div>`}
+  $('content').innerHTML=h+'</div>';return}
+ if(view==='lists'){$('content').innerHTML=S.lists.map(l=>`<div class="task" onclick="view='list:${l.id}';render()"><span class="dot" style="background:${l.color};margin-top:6px"></span><div><div class="title">${esc(l.name)}</div><div class="meta">${S.tasks.filter(t=>t.listId===l.id&&!t.done).length} pendientes</div></div></div>`).join('')||'<div class="empty">Crea tu primera lista</div>';return}
+ const t=filtered();$('content').innerHTML=t.length?t.map(taskHtml).join(''):'<div class="empty">Nada por aquí 🎉</div>'}
+async function refresh(){S=await api('/api/state');render()}
+async function quickAdd(){const v=$('quick').value.trim();if(!v)return;
+ await api('/api/tasks','POST',{title:v,listId:view.startsWith('list:')?view.slice(5):null,due:view==='today'?new Date().toISOString():null});
+ $('quick').value='';refresh()}
+async function complete(id,done){await api('/api/tasks/'+id+'/complete','POST',{done});refresh()}
+async function newList(){const name=prompt('Nombre de la lista');if(!name)return;
+ const colors=['#4da3ff','#ffb020','#ff4757','#2ed573','#a55eea','#ff7f50'];
+ await api('/api/lists','POST',{name,color:colors[S.lists.length%colors.length]});refresh()}
+async function invite(){const email=prompt('Correo de la persona');if(!email)return;const name=prompt('Su nombre')||'';
+ await api('/api/invite','POST',{email,name});alert('Persona agregada. Ya puede entrar con su correo y asignarle actividades.');refresh()}
+function toLocal(d){if(!d)return'';const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,16)}
+function openEditor(id){editId=id||null;const t=id?S.tasks.find(x=>x.id===id):null;
+ $('edTitle').textContent=t?'Editar actividad':'Nueva actividad';$('delBtn').style.display=t?'block':'none';
+ $('fTitle').value=t?t.title:'';$('fPri').value=t?t.priority:0;$('fDue').value=toLocal(t&&t.due);$('fRem').value=toLocal(t&&t.reminder);
+ $('fRep').value=t?(t.repeat||''):'';$('fTags').value=t?t.tags.join(', '):'';$('fNotes').value=t?t.notes:'';
+ $('fSubs').value=t?t.subtasks.map(s=>s.title).join('\n'):'';
+ $('fList').innerHTML='<option value="">Sin lista</option>'+S.lists.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('');
+ $('fList').value=t?(t.listId||''):(view.startsWith('list:')?view.slice(5):'');
+ selPeople=new Set(t?t.assigneeIds:[]);
+ $('fPeople').innerHTML=S.users.map(u=>`<button type="button" class="${selPeople.has(u.id)?'on':''}" onclick="togglePerson('${u.id}',this)">${esc(u.name||u.email)}</button>`).join('');
+ $('editor').showModal()}
+function togglePerson(id,btn){selPeople.has(id)?selPeople.delete(id):selPeople.add(id);btn.classList.toggle('on')}
+async function saveTask(){const b={title:$('fTitle').value,listId:$('fList').value||null,priority:+$('fPri').value,
+ due:$('fDue').value?new Date($('fDue').value).toISOString():null,reminder:$('fRem').value?new Date($('fRem').value).toISOString():null,
+ repeat:$('fRep').value||null,tags:$('fTags').value.split(',').map(s=>s.trim()).filter(Boolean),notes:$('fNotes').value,
+ subtasks:$('fSubs').value.split('\n').filter(Boolean).map(title=>({title,done:false})),assigneeIds:[...selPeople]};
+ if(editId)await api('/api/tasks/'+editId,'PUT',b);else await api('/api/tasks','POST',b);
+ $('editor').close();refresh()}
+async function delTask(){if(confirm('¿Eliminar esta actividad?')){await api('/api/tasks/'+editId,'DELETE');$('editor').close();refresh()}}
+async function showNotifs(){$('notifList').innerHTML=S.notifications.length?S.notifications.map(n=>`<div class="notif">${esc(n.message)}<br><small>${new Date(n.createdAt).toLocaleString('es-MX')}</small></div>`).join(''):'<p style="color:#888">Sin notificaciones</p>';
+ $('notifs').showModal();await api('/api/notifications/read','POST',{});S.notifications.forEach(n=>n.read=true);render()}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
+if(token)start();
+</script></body></html>

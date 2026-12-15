@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: mis-actividades
+    runtime: node
+    plan: free
+    buildCommand: echo "Sin dependencias que instalar"
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # PORT lo asigna Render automáticamente; no definirlo aquí.
+      # Estas dos se capturan en el panel de Render (Environment), no en el código:
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false

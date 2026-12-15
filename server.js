@@ -21,9 +21,22 @@ const hash = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 // Requiere variables de entorno RESEND_API_KEY y MAIL_FROM (ej. "Mis Actividades <avisos@tudominio.com>").
 // Sin esas variables, solo registra en consola (modo local/prueba).
 async function sendEmail(to, subject, text) {
+  const brevoKey = process.env.BREVO_API_KEY;
+  const fromEmail = process.env.MAIL_FROM_EMAIL;
+  if (brevoKey && fromEmail) {
+    try {
+      const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'api-key': brevoKey, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ sender: { name: 'Mis Actividades', email: fromEmail }, to: [{ email: to }], subject, textContent: text })
+      });
+      if (!r.ok) { console.error('[Brevo] error', r.status, await r.text()); return false; }
+      return true;
+    } catch (e) { console.error('[Brevo] fallo de red', e.message); return false; }
+  }
   const key = process.env.RESEND_API_KEY;
   const from = process.env.MAIL_FROM;
-  if (!key || !from) { console.log(`[correo no enviado, falta RESEND_API_KEY/MAIL_FROM] Para ${to}: ${subject} — ${text}`); return false; }
+  if (!key || !from) { console.log(`[correo no enviado, falta BREVO_API_KEY/MAIL_FROM_EMAIL] Para ${to}: ${subject} — ${text}`); return false; }
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
